@@ -18,6 +18,8 @@
             "entity_type": "NON_PROFIT",
             "brand_type": "STANDARD",
             "registration_status": "COMPLETED",
+            "authplus_status": "REQUIRED",
+            "business_contact_email": "jane.doe@example.com",
             "vertical": "COMMUNICATION",
             "vetting_score": 80,
             "vetting_status": "ACTIVE",
