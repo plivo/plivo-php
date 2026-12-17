@@ -64,6 +64,7 @@ class BrandInterface extends ResourceInterface
      /**
      * Return a list of brands
      * @param array $optionalArgs
+     *   + string authplus_status - Comma separated, e.g. REQUIRED,FAILED
      * @return ResourceList output
      */
     public function list( $optionalArgs = [])
@@ -125,6 +126,59 @@ class BrandInterface extends ResourceInterface
         return new BrandUsecase(
             $this->client, $responseContents,
             $this->pathParams['authId'], $this->uri);
+    }
+
+    /**
+     * Start Auth+ for a brand: the business contact email gets a PIN to verify.
+     * Without business_contact_email, the email on the brand's profile is used.
+     *
+     * Charged when accepted. If the call times out or returns a 500, check
+     * authplus_status with get() before calling again: Auth+ may have started.
+     *
+     * @param $brandId
+     * @param array $optionalArgs
+     *   + string business_contact_email
+     * @return array
+     * @throws PlivoValidationException
+     */
+    public function trigger_authplus($brandId, array $optionalArgs = [])
+    {
+        if (ArrayOperations::checkNull([$brandId])) {
+            throw
+            new PlivoValidationException(
+                'brand id is mandatory');
+        }
+
+        $response = $this->client->update(
+            $this->uri . '10dlc/Brand/'. $brandId .'/authplus/',
+            $optionalArgs
+        );
+
+        return $response->getContent();
+    }
+
+    /**
+     * Resend the Auth+ PIN email while Auth+ is in progress. The previous PIN
+     * stops working. Free, and allowed an hour after the last PIN email.
+     *
+     * @param $brandId
+     * @return array
+     * @throws PlivoValidationException
+     */
+    public function resend_authplus($brandId)
+    {
+        if (ArrayOperations::checkNull([$brandId])) {
+            throw
+            new PlivoValidationException(
+                'brand id is mandatory');
+        }
+
+        $response = $this->client->update(
+            $this->uri . '10dlc/Brand/'. $brandId .'/authplus/resend/',
+            []
+        );
+
+        return $response->getContent();
     }
 
     /**
